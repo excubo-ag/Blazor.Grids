@@ -2,12 +2,12 @@
 
 @if (Header != null || ResizeHandle != null)
 {
-    <div style="position: absolute; background-color: @(Grid.MoveResizeOverlaySettings.ColorString);
+    <div style="position: absolute; z-index: 9998; pointer-events: none; background-color: @(Grid.MoveResizeOverlaySettings.ColorString);
                 left: @(X.ToString(CultureInfo.InvariantCulture) + "px");
                 top: @(Y.ToString(CultureInfo.InvariantCulture) + "px");
                 width: @(Width.ToString(CultureInfo.InvariantCulture) + "px");
                 height: @(Height.ToString(CultureInfo.InvariantCulture) + "px");" />
-    <div @onmousemove="MovingAsync" @onmouseup="MouseUpAsync" style="position: absolute; background-color: transparent; left: 0; top: 0; width: 100%; height: 100%;"/>
+    <div @onmousemove="MovingAsync" @onmouseup="MouseUpAsync" style="position: absolute; z-index: 9999; background-color: transparent; left: 0; top: 0; width: 100%; height: 100%;"/>
 }
 
 @code {
