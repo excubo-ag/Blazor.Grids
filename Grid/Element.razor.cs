@@ -268,15 +268,49 @@ namespace Excubo.Blazor.Grids
                 }
             }
         }
+        private bool parameters_initialized;
+        private int prev_row;
+        private int prev_column;
+        private int prev_row_span;
+        private int prev_column_span;
         protected override void OnParametersSet()
         {
             System.Diagnostics.Debug.Assert(Grid != null);
-            Grid.Add(this);
             base.OnParametersSet();
-            ActualRow = Row;
-            ActualColumn = Column;
-            ActualRowSpan = Math.Max(1, RowSpan);
-            ActualColumnSpan = Math.Max(1, ColumnSpan);
+            var normalized_row_span = Math.Max(1, RowSpan);
+            var normalized_column_span = Math.Max(1, ColumnSpan);
+            if (!parameters_initialized)
+            {
+                ActualRow = Row;
+                ActualColumn = Column;
+                ActualRowSpan = normalized_row_span;
+                ActualColumnSpan = normalized_column_span;
+                parameters_initialized = true;
+            }
+            else
+            {
+                if (Row != prev_row || RowChanged.HasDelegate)
+                {
+                    ActualRow = Row;
+                }
+                if (Column != prev_column || ColumnChanged.HasDelegate)
+                {
+                    ActualColumn = Column;
+                }
+                if (normalized_row_span != prev_row_span || RowSpanChanged.HasDelegate)
+                {
+                    ActualRowSpan = normalized_row_span;
+                }
+                if (normalized_column_span != prev_column_span || ColumnSpanChanged.HasDelegate)
+                {
+                    ActualColumnSpan = normalized_column_span;
+                }
+            }
+            prev_row = Row;
+            prev_column = Column;
+            prev_row_span = normalized_row_span;
+            prev_column_span = normalized_column_span;
+            Grid.Add(this);
         }
         internal bool render_required { get; set; } = true;
         protected override bool ShouldRender()
