@@ -42,44 +42,18 @@ namespace Excubo.Blazor.Grids
         /// </summary>
         [Parameter] public double? AspectRatio { get; set; }
 
-        private bool allowResize = false;
-
         /// <summary>
         /// Whether to allow resizing elements or not. Default is false.
         /// Note that this feature is only supported when an AspectRatio is set, otherwise this flag has no effect.
         /// </summary>
-        [Parameter] public bool AllowResize 
-        {
-            get { return allowResize; }
-            set
-            {
-                if(allowResize != value)
-                {
-                    allowResize = value;
-                    StateHasChanged();
-                }
-            }
-        }
-
-        private bool allowMove = false;
+        [Parameter] public bool AllowResize { get; set; }
 
         /// <summary>
         /// Whether to allow moving elements or not. Default is false.
         /// Note that this feature is only supported when an AspectRatio is set, otherwise this flag has no effect.
         /// Important: elements are movable by dragging the title bar. Hence, without setting a title for your element, your element won't have a title bar and you won't be able to move them.
         /// </summary>
-        [Parameter] public bool AllowMove
-        {
-            get { return allowMove; }
-            set
-            {
-                if (allowMove != value)
-                {
-                    allowMove = value;
-                    StateHasChanged();
-                }
-            }
-        }
+        [Parameter] public bool AllowMove { get; set; }
 
         /// <summary>
         /// The gap between rows.
@@ -171,7 +145,27 @@ namespace Excubo.Blazor.Grids
         private readonly List<ColumnDefinition> column_definitions = new List<ColumnDefinition>();
         private readonly List<Area> areas = new List<Area>();
         private readonly List<Element> elements = new List<Element>();
-        private void ReRenderSelfButNoChild()
+        private bool grid_params_initialized;
+        private (bool AllowMove, bool AllowResize, double? AspectRatio, string ElementClass, string ElementStyle, RenderFragment<string> Header) prev_child_affecting_params;
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            var current = (AllowMove, AllowResize, AspectRatio, ElementClass, ElementStyle, Header);
+            if (grid_params_initialized && current != prev_child_affecting_params)
+            {
+                TriggerAllElementsRender();
+            }
+            prev_child_affecting_params = current;
+            grid_params_initialized = true;
+        }
+        internal void TriggerAllElementsRender()
+        {
+            foreach (var element in elements)
+            {
+                element.TriggerRender();
+            }
+        }
+        internal void ReRenderSelfButNoChild()
         {
             foreach (var element in elements)
             {

@@ -10,6 +10,11 @@ namespace Excubo.Blazor.Grids.__Internal
     {
         [CascadingParameter] public Element Element { get; set; }
         [Parameter] public string Title { get; set; }
+        [Parameter] public bool AllowMove { get; set; }
+        [Parameter] public string HeaderClass { get; set; }
+        [Parameter] public string HeaderStyle { get; set; }
+        [Parameter] public int HeadingLevel { get; set; } = 2;
+        [Parameter] public Alignment Alignment { get; set; } = Alignment.Center;
 
         [Parameter] public RenderFragment<string> ChildContent { get; set; }
 
