@@ -20,12 +20,20 @@ namespace Excubo.Blazor.Grids.__Internal
         }
         public static async ValueTask<(double Left, double Top)> GetPositionAsync(this IJSRuntime js, ElementReference element)
         {
-            var (left, top) = await js.InvokeAsync<Position>("eval", $"let e = document.querySelector('[_bl_{element.Id}=\"\"]'); let r = {{ 'Left': e.offsetLeft, 'Top': e.offsetTop }}; r");
+            if (string.IsNullOrEmpty(element.Id))
+            {
+                return (0, 0);
+            }
+            var (left, top) = await js.InvokeAsync<Position>("eval", $"{{ let e = document.querySelector('[_bl_{element.Id}=\"\"]'); let r = e ? {{ 'Left': e.offsetLeft, 'Top': e.offsetTop }} : {{ 'Left': 0, 'Top': 0 }}; r }}");
             return (left, top);
         }
         public static async ValueTask<(double Width, double Height)> GetDimensionAsync(this IJSRuntime js, ElementReference element)
         {
-            var (width, height) = await js.InvokeAsync<Dimension>("eval", $"let e = document.querySelector('[_bl_{element.Id}=\"\"]'); let r = {{ 'Width': e.clientWidth, 'Height': e.clientHeight }}; r");
+            if (string.IsNullOrEmpty(element.Id))
+            {
+                return (0, 0);
+            }
+            var (width, height) = await js.InvokeAsync<Dimension>("eval", $"{{ let e = document.querySelector('[_bl_{element.Id}=\"\"]'); let r = e ? {{ 'Width': e.clientWidth, 'Height': e.clientHeight }} : {{ 'Width': 0, 'Height': 0 }}; r }}");
             return (width, height);
         }
     }

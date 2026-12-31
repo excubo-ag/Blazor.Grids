@@ -2,7 +2,7 @@
 {
     return;
 }
-@if (Element.Grid.AllowMove)
+@if (Element.Grid.AllowMove && Element.Grid.AspectRatio != null && Element.Grid.AspectRatio.Value > 0)
 {
     <div @onmousemove="MovingAsync" @onmousedown="MouseDownAsync" @onmouseup="MouseUpAsync" class="@Element.HeaderClass" style="cursor: move; @Element.HeaderStyle">
         @if(ChildContent != null)

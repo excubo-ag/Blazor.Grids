@@ -2,7 +2,7 @@
 @using System.Globalization
 
 <CascadingValue Value="this" IsFixed="true">
-    @if (Grid.AspectRatio == null)
+    @if (Grid.AspectRatio == null || Grid.AspectRatio.Value <= 0)
     {
         <div class="eg-elc @Grid.ElementClass @additional_class" style="@Grid.ElementStyle; @additional_style; @area @column @row " @attributes='AdditionalAttributes?.Where(kv => kv.Key != "style" && kv.Key != "class")'>
             <Header Title="@Title" ChildContent="@(Header != null ? Header :Grid?.Header)" />                
