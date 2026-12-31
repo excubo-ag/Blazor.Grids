@@ -136,18 +136,25 @@ namespace Excubo.Blazor.Grids
             if (!areas.Contains(area))
             {
                 areas.Add(area);
+                ReRenderSelfButNoChild();
             }
         }
         private string AreaString
         {
             get
             {
-                return string.Join(" ", Enumerable.Range(0, row_definitions.Count).Select(r =>
+                var row_count = Math.Max(row_definitions.Count, areas.Any() ? areas.Max(a => a.Row + a.ActualRowSpan) : 0);
+                var col_count = Math.Max(column_definitions.Count, areas.Any() ? areas.Max(a => a.Column + a.ActualColumnSpan) : 0);
+                if (row_count <= 0 || col_count <= 0)
                 {
-                    var row = string.Join(" ", Enumerable.Range(0, column_definitions.Count).Select(c =>
+                    return null;
+                }
+                return string.Join(" ", Enumerable.Range(0, row_count).Select(r =>
+                {
+                    var row = string.Join(" ", Enumerable.Range(0, col_count).Select(c =>
                     {
                         var match = areas.FirstOrDefault(a => a.Row <= r && r < a.Row + a.ActualRowSpan && a.Column <= c && c < a.Column + a.ActualColumnSpan);
-                        return match?.Name ?? ".";
+                        return string.IsNullOrWhiteSpace(match?.Name) ? "." : match.Name;
                     }));
                     return "'" + row + "'";
                 }));
