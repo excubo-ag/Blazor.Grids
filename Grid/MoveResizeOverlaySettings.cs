@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System;
 
 namespace Excubo.Blazor.Grids
 {
@@ -13,7 +14,7 @@ namespace Excubo.Blazor.Grids
         /// Opacity of the overlay
         /// </summary>
         [Parameter] public int Opacity { get; set; } = 0x88;
-        internal string ColorString => "#" + Color.R.ToString("X2") + Color.G.ToString("X2") + Color.B.ToString("X2") + Opacity.ToString("X2");
+        internal string ColorString => "#" + Math.Clamp(Color.R, 0, 255).ToString("X2") + Math.Clamp(Color.G, 0, 255).ToString("X2") + Math.Clamp(Color.B, 0, 255).ToString("X2") + Math.Clamp(Opacity, 0, 255).ToString("X2");
         protected override void OnParametersSet()
         {
             System.Diagnostics.Debug.Assert(Grid != null);

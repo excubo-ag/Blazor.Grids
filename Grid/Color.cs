@@ -18,9 +18,9 @@
         {
             return new Color
             {
-                R = rgb / 256 / 256,
-                G = (rgb / 256) % 256,
-                B = rgb % 256
+                R = (rgb >> 16) & 0xFF,
+                G = (rgb >> 8) & 0xFF,
+                B = rgb & 0xFF
             };
         }
     }
