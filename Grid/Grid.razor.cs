@@ -167,8 +167,8 @@ namespace Excubo.Blazor.Grids
         #endregion
         private object additional_style => AdditionalAttributes == null || !AdditionalAttributes.ContainsKey("style") ? null : AdditionalAttributes["style"];
         private IEnumerable<KeyValuePair<string, object>> additional_attribues_without_style => AdditionalAttributes?.Where(kv => kv.Key != "style");
-        private readonly List<RowDefinition> row_definitions = new List<RowDefinition>();
-        private readonly List<ColumnDefinition> column_definitions = new List<ColumnDefinition>();
+        internal readonly List<RowDefinition> row_definitions = new List<RowDefinition>();
+        internal readonly List<ColumnDefinition> column_definitions = new List<ColumnDefinition>();
         private readonly List<Area> areas = new List<Area>();
         private readonly List<Element> elements = new List<Element>();
         private void ReRenderSelfButNoChild()
@@ -187,18 +187,24 @@ namespace Excubo.Blazor.Grids
                 return;
             }
             fixed_elements.Add(fixed_element);
-            while (true)
+            try
             {
-                // we search for an overlapping element. There might be many, but if we move one, that might cause even more conflicts.
-                // Those are resolved before we could move the next, so we need to start the search for overlaps again.
-                var overlapping_element = elements.Except(fixed_elements).Where(e => e.OverlapsWith(fixed_element)).FirstOrDefault();
-                if (overlapping_element == null)
+                while (true)
                 {
-                    break; // there are no more overlapping elements
+                    // we search for an overlapping element. There might be many, but if we move one, that might cause even more conflicts.
+                    // Those are resolved before we could move the next, so we need to start the search for overlaps again.
+                    var overlapping_element = elements.Except(fixed_elements).Where(e => e.OverlapsWith(fixed_element)).FirstOrDefault();
+                    if (overlapping_element == null)
+                    {
+                        break; // there are no more overlapping elements
+                    }
+                    await FindNewPlaceAsync(overlapping_element, push_to);
                 }
-                await FindNewPlaceAsync(overlapping_element, push_to);
             }
-            fixed_elements.Remove(fixed_element);
+            finally
+            {
+                fixed_elements.Remove(fixed_element);
+            }
         }
         private async Task FindNewPlaceAsync(Element element, (int Row, int Col) push_to)
         {
@@ -226,7 +232,10 @@ namespace Excubo.Blazor.Grids
                         pseudo_element.ActualRow += direction.Row;
                         pseudo_element.ActualColumn += direction.Col;
                         // see whether this is a legal position
-                        if (pseudo_element.ActualRow < 0 || pseudo_element.ActualColumn < 0 || pseudo_element.ActualColumn + pseudo_element.ActualColumnSpan >= column_definitions.Count)
+                        if (pseudo_element.ActualRow < 0
+                            || pseudo_element.ActualColumn < 0
+                            || (column_definitions.Count > 0 && pseudo_element.ActualColumn + pseudo_element.ActualColumnSpan > column_definitions.Count)
+                            || (!AutoRows && row_definitions.Count > 0 && pseudo_element.ActualRow + pseudo_element.ActualRowSpan > row_definitions.Count))
                         {
                             continue;
                         }
@@ -238,7 +247,7 @@ namespace Excubo.Blazor.Grids
                             return;
                         }
                     }
-                    direction = direction switch { (-1, 0) => (0, 1), (0, 1) => (1, 0), (1, 0) => (0, -1), (0, -1) => (-1, 0) }; // change direction
+                    direction = direction switch { (-1, 0) => (0, 1), (0, 1) => (1, 0), (1, 0) => (0, -1), (0, -1) => (-1, 0), _ => (direction.Col, -direction.Row) }; // change direction
                 }
             }
             // fallback:
@@ -259,7 +268,7 @@ namespace Excubo.Blazor.Grids
         {
             if (firstRender)
             {
-                foreach (var element in elements)
+                foreach (var element in elements.ToList())
                 {
                     await ResolveOverlapsAsync(element, (1, 0));
                 }

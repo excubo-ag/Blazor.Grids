@@ -302,6 +302,10 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task MoveRightAsync()
         {
+            if (Grid.column_definitions.Count > 0 && ActualColumn + ActualColumnSpan >= Grid.column_definitions.Count)
+            {
+                return;
+            }
             await UpdateColumnAsync(ActualColumn + 1);
             await Grid.ResolveOverlapsAsync(this, (0, -1));
             Grid.RenderNothingBut(this);
@@ -309,6 +313,10 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task MoveLeftAsync()
         {
+            if (ActualColumn <= 0)
+            {
+                return;
+            }
             await UpdateColumnAsync(ActualColumn - 1);
             await Grid.ResolveOverlapsAsync(this, (0, 1));
             Grid.RenderNothingBut(this);
@@ -316,6 +324,10 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task MoveUpAsync()
         {
+            if (ActualRow <= 0)
+            {
+                return;
+            }
             await UpdateRowAsync(ActualRow - 1);
             await Grid.ResolveOverlapsAsync(this, (1, 0));
             Grid.RenderNothingBut(this);
@@ -323,6 +335,10 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task MoveDownAsync()
         {
+            if (!Grid.AutoRows && Grid.row_definitions.Count > 0 && ActualRow + ActualRowSpan >= Grid.row_definitions.Count)
+            {
+                return;
+            }
             await UpdateRowAsync(ActualRow + 1);
             await Grid.ResolveOverlapsAsync(this, (-1, 0));
             Grid.RenderNothingBut(this);
@@ -330,6 +346,10 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task IncreaseWidthAsync()
         {
+            if (Grid.column_definitions.Count > 0 && ActualColumn + ActualColumnSpan >= Grid.column_definitions.Count)
+            {
+                return;
+            }
             await UpdateColumnSpanAsync(ActualColumnSpan + 1);
             await Grid.ResolveOverlapsAsync(this, (0, 1));
             Grid.RenderNothingBut(this);
@@ -337,6 +357,10 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task IncreaseHeightAsync()
         {
+            if (!Grid.AutoRows && Grid.row_definitions.Count > 0 && ActualRow + ActualRowSpan >= Grid.row_definitions.Count)
+            {
+                return;
+            }
             await UpdateRowSpanAsync(ActualRowSpan + 1);
             await Grid.ResolveOverlapsAsync(this, (1, 0));
             Grid.RenderNothingBut(this);
@@ -344,12 +368,20 @@ namespace Excubo.Blazor.Grids
         }
         internal async Task DecreaseWidthAsync()
         {
+            if (ActualColumnSpan <= 1)
+            {
+                return;
+            }
             await UpdateColumnSpanAsync(ActualColumnSpan - 1);
             Grid.RenderNothingBut(this);
             InvokeResizeEvents();
         }
         internal async Task DecreaseHeightAsync()
         {
+            if (ActualRowSpan <= 1)
+            {
+                return;
+            }
             await UpdateRowSpanAsync(ActualRowSpan - 1);
             Grid.RenderNothingBut(this);
             InvokeResizeEvents();
