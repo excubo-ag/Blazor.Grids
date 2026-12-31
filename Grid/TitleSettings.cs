@@ -13,10 +13,19 @@ namespace Excubo.Blazor.Grids
         /// Specifies how titles for each element should be aligned with the element. Default value is Center.
         /// </summary>
         [Parameter] public Alignment Alignment { get; set; } = Alignment.Center;
+        private bool initialized;
+        private (int HeadingLevel, Alignment Alignment) prev_state;
         protected override void OnParametersSet()
         {
             System.Diagnostics.Debug.Assert(Grid != null);
             Grid.TitleSettings = this;
+            var current = (HeadingLevel, Alignment);
+            if (initialized && current != prev_state)
+            {
+                Grid.TriggerAllElementsRender();
+            }
+            prev_state = current;
+            initialized = true;
             base.OnParametersSet();
         }
         protected override bool ShouldRender() => false;
