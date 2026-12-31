@@ -29,7 +29,7 @@ namespace Excubo.Blazor.Grids
         public int NewRowSpan { get; }
         public int NewColumnSpan { get; }
     }
-    public partial class Element
+    public partial class Element : IDisposable
     {
         [CascadingParameter] public Grid Grid { get; set; }
         #region API
@@ -353,6 +353,10 @@ namespace Excubo.Blazor.Grids
             await UpdateRowSpanAsync(ActualRowSpan - 1);
             Grid.RenderNothingBut(this);
             InvokeResizeEvents();
+        }
+        public void Dispose()
+        {
+            Grid?.Remove(this);
         }
         internal bool OverlapsWith(Element other)
         {

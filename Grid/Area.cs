@@ -3,7 +3,7 @@ using System;
 
 namespace Excubo.Blazor.Grids
 {
-    public class Area : ComponentBase
+    public class Area : ComponentBase, IDisposable
     {
         private int row;
         private int row_span;
@@ -23,6 +23,10 @@ namespace Excubo.Blazor.Grids
             System.Diagnostics.Debug.Assert(Grid != null);
             Grid.Add(this);
             base.OnParametersSet();
+        }
+        public void Dispose()
+        {
+            Grid?.Remove(this);
         }
     }
 }
