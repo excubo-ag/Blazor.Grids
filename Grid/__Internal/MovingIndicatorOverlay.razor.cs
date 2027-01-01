@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components.Web;
+using System;
 using System.Threading.Tasks;
 
 namespace Excubo.Blazor.Grids.__Internal
@@ -12,6 +13,7 @@ namespace Excubo.Blazor.Grids.__Internal
         internal void SetPosition(double x, double y)
         {
             (X, Y) = (x, y);
+            render_required = true;
             StateHasChanged();
         }
         private Header Header { get; set; }
@@ -20,23 +22,27 @@ namespace Excubo.Blazor.Grids.__Internal
         {
             Header = null;
             ResizeHandle = null;
+            render_required = true;
             StateHasChanged();
         }
         internal void Set(Header header)
         {
             Header = header;
             ResizeHandle = null;
+            render_required = true;
             StateHasChanged();
         }
         internal void Set(ResizeHandle resize_handle)
         {
             Header = null;
             ResizeHandle = resize_handle;
+            render_required = true;
             StateHasChanged();
         }
         internal void SetSize(double width, double height)
         {
-            (Width, Height) = (width, height);
+            (Width, Height) = (Math.Max(0, width), Math.Max(0, height));
+            render_required = true;
             StateHasChanged();
         }
         private bool render_required = true;
