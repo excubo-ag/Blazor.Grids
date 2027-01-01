@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace Excubo.Blazor.Grids
 {
-    public partial class Grid
+    public partial class Grid : IDisposable
     {
         #region API
         [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; }
@@ -162,6 +162,10 @@ namespace Excubo.Blazor.Grids
             if (!elements.Contains(element))
             {
                 elements.Add(element);
+                if (AutoRows)
+                {
+                    ReRenderSelfButNoChild();
+                }
             }
         }
         #endregion
@@ -171,13 +175,30 @@ namespace Excubo.Blazor.Grids
         private readonly List<ColumnDefinition> column_definitions = new List<ColumnDefinition>();
         private readonly List<Area> areas = new List<Area>();
         private readonly List<Element> elements = new List<Element>();
+        private bool is_disposed;
+        private bool suppress_children_on_next_render;
         private void ReRenderSelfButNoChild()
         {
-            foreach (var element in elements)
+            if (is_disposed)
             {
-                element.render_required = false;
+                return;
             }
+            suppress_children_on_next_render = true;
             StateHasChanged();
+        }
+        internal void ApplyPendingChildRenderSuppression()
+        {
+            if (suppress_children_on_next_render)
+            {
+                suppress_children_on_next_render = false;
+                if (!render_elements.Any())
+                {
+                    foreach (var element in elements)
+                    {
+                        element.render_required = false;
+                    }
+                }
+            }
         }
         private readonly List<Element> fixed_elements = new List<Element>();
         internal async Task ResolveOverlapsAsync(Element fixed_element, (int Row, int Col) push_to)
@@ -248,12 +269,19 @@ namespace Excubo.Blazor.Grids
         private readonly List<Element> render_elements = new List<Element>();
         internal void RenderNothingBut(Element element)
         {
-            if (!render_elements.Any())
+            if (!render_elements.Contains(element))
             {
-                elements.ForEach(e => e.render_required = false);
+                render_elements.Add(element);
             }
-            render_elements.Add(element);
-            element.render_required = true;
+            foreach (var e in elements)
+            {
+                e.render_required = render_elements.Contains(e);
+            }
+            element.TriggerRender();
+            if (AutoRows && !is_disposed)
+            {
+                StateHasChanged();
+            }
         }
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -264,8 +292,16 @@ namespace Excubo.Blazor.Grids
                     await ResolveOverlapsAsync(element, (1, 0));
                 }
             }
+            foreach (var element in elements)
+            {
+                element.render_required = true;
+            }
             render_elements.Clear();
             await base.OnAfterRenderAsync(firstRender);
+        }
+        public void Dispose()
+        {
+            is_disposed = true;
         }
     }
 }

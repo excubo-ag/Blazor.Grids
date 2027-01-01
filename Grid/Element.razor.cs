@@ -279,6 +279,11 @@ namespace Excubo.Blazor.Grids
             ActualColumnSpan = Math.Max(1, ColumnSpan);
         }
         internal bool render_required { get; set; } = true;
+        internal void TriggerRender()
+        {
+            render_required = true;
+            StateHasChanged();
+        }
         protected override bool ShouldRender()
         {
             if (!render_required)
