@@ -34,22 +34,10 @@ namespace Excubo.Blazor.Grids
             builder.AddAttribute(6, nameof(Grid.ColumnGap), ColumnGap);
             builder.AddAttribute(7, nameof(Grid.RowGap), RowGap);
             builder.AddAttribute(8, nameof(Grid.PreventOverlaps), true);
-            if (OnResize != null)
-            {
-                builder.AddAttribute(9, nameof(Grid.OnResize), OnResize);
-            }
-            if (OnMove != null)
-            {
-                builder.AddAttribute(10, nameof(Grid.OnMove), OnMove);
-            }
-            if (ElementClass != null)
-            {
-                builder.AddAttribute(11, nameof(Grid.ElementClass), ElementClass);
-            }
-            if (ElementStyle != null)
-            {
-                builder.AddAttribute(12, nameof(Grid.ElementStyle), ElementStyle);
-            }
+            builder.AddAttribute(9, nameof(Grid.OnResize), OnResize);
+            builder.AddAttribute(10, nameof(Grid.OnMove), OnMove);
+            builder.AddAttribute(11, nameof(Grid.ElementClass), ElementClass);
+            builder.AddAttribute(12, nameof(Grid.ElementStyle), ElementStyle);
             if (AdditionalAttributes != null)
             {
                 builder.AddMultipleAttributes(13, AdditionalAttributes);
