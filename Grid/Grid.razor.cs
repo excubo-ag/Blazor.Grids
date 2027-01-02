@@ -124,6 +124,13 @@ namespace Excubo.Blazor.Grids
             ReRenderSelfButNoChild();
             return index;
         }
+        internal void Remove(RowDefinition row_definition)
+        {
+            if (row_definitions.Remove(row_definition))
+            {
+                ReRenderSelfButNoChild();
+            }
+        }
         internal int Add(ColumnDefinition column_definition)
         {
             var index = column_definitions.Count;
@@ -131,11 +138,25 @@ namespace Excubo.Blazor.Grids
             ReRenderSelfButNoChild();
             return index;
         }
+        internal void Remove(ColumnDefinition column_definition)
+        {
+            if (column_definitions.Remove(column_definition))
+            {
+                ReRenderSelfButNoChild();
+            }
+        }
         internal void Add(Area area)
         {
             if (!areas.Contains(area))
             {
                 areas.Add(area);
+            }
+        }
+        internal void Remove(Area area)
+        {
+            if (areas.Remove(area))
+            {
+                ReRenderSelfButNoChild();
             }
         }
         private string AreaString
@@ -162,6 +183,17 @@ namespace Excubo.Blazor.Grids
             if (!elements.Contains(element))
             {
                 elements.Add(element);
+                if (AutoRows)
+                {
+                    ReRenderSelfButNoChild();
+                }
+            }
+        }
+        internal void Remove(Element element)
+        {
+            if (elements.Remove(element))
+            {
+                render_elements.Remove(element);
                 if (AutoRows)
                 {
                     ReRenderSelfButNoChild();

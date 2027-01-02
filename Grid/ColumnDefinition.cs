@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System;
 
 namespace Excubo.Blazor.Grids
 {
-    public class ColumnDefinition : ComponentBase
+    public class ColumnDefinition : ComponentBase, IDisposable
     {
         [CascadingParameter] public Grid Grid { get; set; }
         [Parameter] public string Width { get; set; } = "auto";
@@ -17,5 +18,9 @@ namespace Excubo.Blazor.Grids
             base.OnParametersSet();
         }
         protected override bool ShouldRender() => false;
+        public void Dispose()
+        {
+            Grid?.Remove(this);
+        }
     }
 }
